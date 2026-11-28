@@ -6,6 +6,14 @@ Khi đọc một tài liệu dài, việc tìm kiếm một thông tin cụ th�
 
 Thông qua đồ án này, mình muốn tìm hiểu cách xây dựng một hệ thống RAG hoàn chỉnh, từ xử lý tài liệu, truy xuất thông tin, sinh câu trả lời đến đánh giá chất lượng và triển khai ứng dụng.
 
+## Demo
+
+
+
+https://github.com/user-attachments/assets/d146aa13-1f07-47e1-9626-d6d1d700d1e5
+
+
+
 ## 1. Chức năng chính
 
 - Upload tài liệu PDF có lớp văn bản, TXT và Markdown.
