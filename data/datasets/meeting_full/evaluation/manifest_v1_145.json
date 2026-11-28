@@ -1,0 +1,25 @@
+{
+  "answerable": 127,
+  "cases_file": "cases_v1_145.jsonl",
+  "cases_sha256": "72a33f38f599518c321da27c5b5b26d9fe84dd28dc4c2649556aaddcdefe8d1d",
+  "category_counts": {
+    "distractor": 15,
+    "multi_hop": 24,
+    "paraphrased": 30,
+    "single_fact": 40,
+    "temporal": 18,
+    "unanswerable": 18
+  },
+  "dataset_id": "meeting_full_v1_145",
+  "grade_1_pairs": 174,
+  "grade_2_pairs": 341,
+  "historical_cohort_manifest_sha256": "295528b6c72c17c23980aa85509a2433fe19bc9bae5e4f682a5926f2e7e14842",
+  "historical_fixture_sha256": "6e98f2919f09477897059e5801e49f20ca91a261f2f9e487db9275deaa55f2b6",
+  "kb_id": "meeting_full",
+  "kb_manifest_sha256": "c4aada04b35e30a68b4da0a96d55b477b62e2b6d35ddc14dc8c3a54a043defb7",
+  "questions": 145,
+  "selection": "Questions with completed Generation responses for both Hybrid and Reranker in historical M8 run; selection after observing failures may bias quality estimates.",
+  "source_cohort_id": "quality_145_v1",
+  "source_run_id": "full_v3_groq20b",
+  "unanswerable": 18
+}

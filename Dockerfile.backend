@@ -1,0 +1,31 @@
+FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    HF_HUB_OFFLINE=1 \
+    TRANSFORMERS_OFFLINE=1 \
+    HF_DATASETS_OFFLINE=1 \
+    XDG_CACHE_HOME=/tmp/cache \
+    HOME=/tmp
+
+WORKDIR /app
+
+COPY requirements/backend.txt /tmp/backend-requirements.txt
+RUN python -m pip install --no-cache-dir -r /tmp/backend-requirements.txt \
+    && python -m pip check
+
+COPY support_rag/__init__.py support_rag/__init__.py
+COPY support_rag/api/ support_rag/api/
+COPY support_rag/core/ support_rag/core/
+COPY support_rag/ingestion/ support_rag/ingestion/
+COPY support_rag/retrieval/ support_rag/retrieval/
+COPY support_rag/generation/ support_rag/generation/
+COPY support_rag/services/ support_rag/services/
+COPY support_rag/storage/ support_rag/storage/
+COPY alembic.ini alembic.ini
+COPY alembic/ alembic/
+COPY docker/seed_runtime.py docker/seed_runtime.py
+
+EXPOSE 8000
+
+CMD ["sh", "-c", "python -m alembic -c alembic.ini upgrade head && exec python -m uvicorn support_rag.api:app --host 0.0.0.0 --port 8000 --workers 1"]
