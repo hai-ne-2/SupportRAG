@@ -1,75 +1,49 @@
-# Meeting Full — Synthetic Dataset Audit (M8.4a)
+# Bộ dữ liệu đánh giá meeting_full
 
-> Phần audit bên dưới ghi nhận giai đoạn tạo corpus M8.4a. Bộ đánh giá chính thức v1.0 được chốt sau M8 tại `data/datasets/meeting_full/evaluation/cases_v1_145.jsonl` cùng `manifest_v1_145.json`: 145 câu, gồm 127 answerable và 18 unanswerable; single-fact 40, paraphrased 30, multi-hop 24, temporal 18, distractor 15, unanswerable 18. SHA-256 fixture: `72a33f38f599518c321da27c5b5b26d9fe84dd28dc4c2649556aaddcdefe8d1d`. Qrels: 341 cặp grade 2 và 174 cặp grade 1. Fixture gốc 150 câu vẫn được giữ để tái lập M8; tập 145 được lọc sau lỗi Generation, có thể gây selection bias. Corpus 30 tài liệu/228 chunks và cache embedding không thay đổi.
+## 1. Giới thiệu
 
-`meeting_full` là bộ dữ liệu **hoàn toàn giả lập** về cùng nhóm năm người phát triển ứng dụng thương mại điện tử. Đây là dữ liệu cho đánh giá RAG trên tài liệu riêng, độc lập với CSConDa. M8.4a chưa tạo câu hỏi đánh giá hoặc đo chất lượng trả lời.
+`meeting_full` là bộ dữ liệu tiếng Việt hoàn toàn giả lập, mô phỏng các cuộc họp của một nhóm năm người phát triển ứng dụng thương mại điện tử. Nội dung bao gồm phân công công việc, lựa chọn công nghệ, sự cố và các quyết định thay đổi theo thời gian.
 
-## Phạm vi và cách đếm
+Việc xây dựng nhiều cuộc họp có chủ đề liên quan giúp kiểm tra khả năng phân biệt thông tin tương tự, xác định đúng mốc thời gian và kết hợp bằng chứng từ nhiều tài liệu.
 
-- Transcript: `data/datasets/meeting_full/documents/`, gồm 5 bản sao nguyên byte từ `meeting_demo` và 25 cuộc họp mới từ 24/09 đến 20/11/2026.
-- Ground truth: `data/datasets/meeting_full/ground_truth_timeline.md`, nằm ngoài thư mục đầu vào của KB Builder. Tài liệu có 86 dòng sự kiện, mỗi dòng trỏ đến một đoạn nguyên văn trong transcript.
-- Số từ = `len(text.split())` trên toàn bộ file Markdown, gồm tiêu đề, tên người nói và kết luận. Không phải số token của E5.
-- Số byte chunk = `len(chunk["text"].encode("utf-8"))`. `token_count` lấy trực tiếp từ artifact chunking E5 với cấu hình `chunk_size=256`, `chunk_overlap=32`.
-
-## Danh sách tài liệu
-
-| Ngày | Transcript | Chủ đề chính | Từ | Chunks |
-| --- | --- | --- | ---: | ---: |
-| 01/09/2026 | `2026-09-01_hop_khoi_dong.md` | Khởi động ứng dụng thương mại điện tử | 1.454 | 10 |
-| 05/09/2026 | `2026-09-05_chot_co_so_du_lieu.md` | Chọn cơ sở dữ liệu và chia việc triển khai | 1.470 | 11 |
-| 12/09/2026 | `2026-09-12_phat_hien_connection_pool.md` | Kiểm tra staging và connection pool | 1.392 | 11 |
-| 15/09/2026 | `2026-09-15_phe_duyet_pgbouncer.md` | Duyệt giải pháp connection pool | 1.385 | 10 |
-| 20/09/2026 | `2026-09-20_danh_gia_sau_trien_khai.md` | PgBouncer và truy vấn sản phẩm | 1.491 | 11 |
-| 24/09/2026 | `2026-09-24_phan_tich_truy_van.md` | Phân tích danh sách sản phẩm | 1.038 | 7 |
-| 28/09/2026 | `2026-09-28_ket_qua_chi_muc.md` | Chỉ mục và tìm kiếm | 1.085 | 7 |
-| 01/10/2026 | `2026-10-01_don_hang_lap.md` | Request đặt đơn lặp | 1.042 | 7 |
-| 04/10/2026 | `2026-10-04_duyet_idempotency.md` | Contract idempotency | 1.058 | 7 |
-| 07/10/2026 | `2026-10-07_kiem_tra_ton_kho.md` | Tồn kho và lỗi giao diện | 1.062 | 7 |
-| 10/10/2026 | `2026-10-10_gioi_han_dang_nhap.md` | Đề xuất giới hạn đăng nhập | 1.055 | 7 |
-| 13/10/2026 | `2026-10-13_duyet_rate_limit.md` | Phê duyệt rate limiting | 1.031 | 7 |
-| 16/10/2026 | `2026-10-16_khoi_phuc_du_lieu.md` | Phục hồi dữ liệu và migration | 1.007 | 7 |
-| 19/10/2026 | `2026-10-19_phan_trang_san_pham.md` | Thiết kế phân trang catalog | 1.024 | 7 |
-| 22/10/2026 | `2026-10-22_duyet_phan_trang.md` | Chốt phân trang catalog | 1.006 | 7 |
-| 25/10/2026 | `2026-10-25_loi_cursor.md` | Hồi quy khi đổi bộ lọc | 1.024 | 7 |
-| 28/10/2026 | `2026-10-28_log_va_bi_mat.md` | Log và bí mật staging | 1.040 | 7 |
-| 31/10/2026 | `2026-10-31_phan_quyen_quan_tri.md` | Đề xuất quản trị | 1.028 | 7 |
-| 03/11/2026 | `2026-11-03_hoan_admin.md` | Hoãn vai trò quản trị | 1.008 | 7 |
-| 05/11/2026 | `2026-11-05_phong_vi_khuyen_mai.md` | Giữ phạm vi thanh toán giả lập | 1.053 | 7 |
-| 07/11/2026 | `2026-11-07_timeout_dat_don.md` | Timeout và retry đặt đơn | 1.002 | 7 |
-| 09/11/2026 | `2026-11-09_redis_thu_lai.md` | Xem lại Redis bằng số liệu mới | 1.046 | 7 |
-| 11/11/2026 | `2026-11-11_redis_sai_gia.md` | Giá cũ trong cache thử | 1.069 | 7 |
-| 13/11/2026 | `2026-11-13_redis_gioi_han.md` | Redis staging có cờ tắt | 1.037 | 7 |
-| 15/11/2026 | `2026-11-15_redis_an_san_pham.md` | Sản phẩm ẩn còn trong cache | 1.041 | 7 |
-| 16/11/2026 | `2026-11-16_tat_redis.md` | Quay về PostgreSQL | 1.022 | 7 |
-| 17/11/2026 | `2026-11-17_hieu_nang_sau_rollback.md` | Hiệu năng sau rollback | 1.024 | 7 |
-| 18/11/2026 | `2026-11-18_checklist_demo.md` | Điều kiện trình diễn | 1.023 | 7 |
-| 19/11/2026 | `2026-11-19_loi_sau_dong_bang.md` | Lỗi đặt đơn sau đóng băng | 1.028 | 7 |
-| 20/11/2026 | `2026-11-20_san_sang_demo.md` | Quyết định demo nội bộ | 1.019 | 7 |
-
-## Thống kê thực đo
+## 2. Thống kê corpus
 
 | Chỉ số | Giá trị |
 | --- | ---: |
-| Documents | 30 |
-| Tổng từ | 33.064 |
-| Từ/document: min / max / mean | 1.002 / 1.491 / 1.102,13 |
-| Chunks và corpus records | 228 / 228 |
-| Chunks/document | 25 tài liệu có 7; 2 có 10; 3 có 11 |
-| Tokens/chunk: min / max / mean | 89 / 256 / 204,39 |
-| UTF-8 bytes/chunk: min / max / mean | 332 / 1.351 / 1.009,18 |
-| Chunks trên 1.400 byte | 0 |
+| Số tài liệu Markdown | 30 |
+| Số từ (tách theo khoảng trắng) | 33.064 |
+| Số chunks | 228 |
+| Chunk size / overlap | 256 / 32 tokens |
+| Tokens mỗi chunk (min / max / trung bình) | 89 / 256 / 204,39 |
 | Embedding matrix | 228 × 384, float32 |
-| Embedding cache | 373.450 byte, gồm `embeddings.npy`, `doc_ids.json`, `metadata.json` |
-| Duplicate source SHA-256 groups / exact chunk text groups | 0 / 0 |
+| Số nhóm tài liệu hoặc chunk trùng chính xác | 0 |
 
-KB được lưu tại `data/runtime/knowledge_bases/meeting_full/`, cache tại `data/runtime/cache/knowledge_bases/meeting_full/` và đều bị Git ignore. `load_knowledge_base("meeting_full")` đã validation thành công; toàn bộ 30 document IDs và 228 chunk/corpus IDs duy nhất. Ground truth không xuất hiện trong manifest hoặc corpus. Tái build cùng input vào thư mục tạm cho ra ba JSONL artifact giống hệt từng byte.
+Các tài liệu có ngày giả lập từ 01/09 đến 20/11/2026. [Ground truth timeline](../data/datasets/meeting_full/ground_truth_timeline.md) ghi 86 sự kiện kèm đoạn bằng chứng trong transcript.
 
-Đo trên CPU tại môi trường local này: build KB vào thư mục tạm **6,091 s**; lần encode E5 đầu tiên **10,323 s**, nạp model **7,313 s**, tổng workflow **18,077 s**. Lần chạy lại báo cache hit, **0 s inference**, tổng **0,431 s** (bao gồm kiểm chứng checkpoint). Thời gian là một lần đo, không phải p50/p95; build time được đo ở lần tái build vào temporary directory sau khi KB chính đã tạo.
+## 3. Bộ câu hỏi v1.0
 
-## Kiểm tra nội dung và giới hạn
+| Nhóm | Mục tiêu đánh giá | Số câu |
+| --- | --- | ---: |
+| Single-fact | Tìm một thông tin trực tiếp | 40 |
+| Paraphrased | Tìm thông tin được diễn đạt khác từ khóa gốc | 30 |
+| Multi-hop | Kết hợp bằng chứng từ ít nhất hai tài liệu | 24 |
+| Temporal | Xác định đúng thứ tự hoặc trạng thái theo thời gian | 18 |
+| Distractor | Phân biệt các thông tin gần giống nhau | 15 |
+| Unanswerable | Từ chối khi corpus không có đáp án | 18 |
+| **Tổng** | | **145** |
 
-- Năm transcript gốc trong `meeting_full` khớp byte với `meeting_demo`; SHA-256 của meeting_demo và CSConDa trước/sau không đổi.
-- Tất cả 30 file có ngày, năm vai trò, phần thảo luận, kết luận và nhãn synthetic. Không có transcript trùng byte hoặc đoạn hội thoại dài trùng nguyên văn giữa các file.
-- Ground truth có 86 dòng trỏ đúng file và chứa đoạn bằng chứng nguyên văn. Chuỗi quyết định chính: PostgreSQL đề xuất rồi duyệt; PgBouncer đề xuất, duyệt và triển khai; localStorage bị thay bởi cookie; Redis bị từ chối, thử lại có điều kiện, bật giới hạn rồi tắt khi phát hiện sản phẩm ẩn còn xuất hiện. Các mốc chi tiết nằm trong ground truth.
-- Đây là biên bản **synthetic**, không phải dữ liệu sản phẩm thật hoặc bằng chứng hiệu năng thực tế. Hai mươi lăm transcript mới được xây từ dàn ý có cấu trúc, nên nhịp đối thoại và độ dài khá đều; cần biên tập thủ công thêm nếu muốn dùng để kiểm tra khả năng chịu biến thể văn phong. Đối chiếu evidence là kiểm tra chuỗi nguyên văn và rà soát mốc chính, chưa phải chấm ngữ nghĩa độc lập cho mọi phát biểu.
-- Tại thời điểm M8.4a chưa có câu hỏi đánh giá, qrels, kết quả Retrieval hoặc Answer Quality trên `meeting_full`; các phần này được bổ sung ở những bước M8 sau.
+Trong đó có 127 câu answerable và 18 câu unanswerable. Nhãn truy xuất gồm 341 cặp query–chunk grade 2 và 174 cặp grade 1; các cặp không được gán nhãn có grade 0.
+
+## 4. Cấu trúc và kiểm tra dữ liệu
+
+- [documents/](../data/datasets/meeting_full/documents/): đầu vào duy nhất của KB Builder.
+- [cases_v1_145.jsonl](../data/datasets/meeting_full/evaluation/cases_v1_145.jsonl): câu hỏi, đáp án tham chiếu, nhãn và bằng chứng.
+- [manifest_v1_145.json](../data/datasets/meeting_full/evaluation/manifest_v1_145.json): nguồn gốc và checksum của bộ đánh giá.
+
+Đã kiểm tra 30 document ID và 228 chunk ID duy nhất, không có tài liệu trùng byte hay chunk trùng văn bản. Ground truth không xuất hiện trong corpus. Tái build cùng đầu vào cho ba file JSONL giống nhau từng byte; embedding cache được giữ nguyên khi chốt bộ v1.0.
+
+## 5. Giới hạn
+
+Đây là dữ liệu tự xây dựng, không phải biên bản doanh nghiệp thật. Văn phong tương đối đồng đều và các chủ đề tập trung vào một dự án. Việc rà nhãn gồm kiểm tra cấu trúc, trích dẫn nguyên văn và các mốc chính, chưa có đánh giá ngữ nghĩa độc lập cho toàn bộ nhãn.
+
+Tập v1.0 được chọn từ các câu có kết quả Generation hợp lệ ở cả hai phương pháp, sau lần chạy ban đầu. Vì vậy có nguy cơ selection bias. Fixture gốc vẫn được giữ để truy vết; xem [quy trình đánh giá](meeting_full_evaluation_protocol.md) để biết phạm vi so sánh.
